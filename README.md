@@ -8,6 +8,24 @@ Farah Module: Savegame Editor
 
 A Farah module for editing arbitrary savegame files.
 
+## Read-only XML datasets
+
+Use `ReadOnlyDataset::fromRepository()` for immutable repository exports or
+`ReadOnlyDataset::fromFile()` to bind a single-archive infoset to a trusted file
+at any path. Both return XML chunks. `fromRepository()` returns `null` when the
+selected archive data includes a user override, so callers can use `Editor` for
+that request. The mutable editor still loads archives and values on demand as
+directed by its existing load methods.
+
+Savegame stores serialized fragments under its server cache directory. It keys
+them by source bytes, the infoset with its XIncludes resolved, the requested
+root, XML attribute exclusions, the PHP extractor implementation, and the
+serializer version. The physical input filename and XML destination have no
+effect on the fingerprint. A warm export can skip extraction and parsed value nodes. Save IDs
+and archive timestamps come from the current request. Use `getFingerprint()`
+as an input to a derived cache key when the derived output is independent of
+that request metadata.
+
 ## Numeric formats
 
 Numeric fields remain big-endian by default. Set `byte-order="little"` on an

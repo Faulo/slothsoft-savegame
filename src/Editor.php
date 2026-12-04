@@ -22,6 +22,8 @@ class Editor {
     
     private ?SavegameNode $savegame = null;
     
+    private string $infosetHash;
+    
     /**
      * Create an editor with the supplied savegame paths and archive handlers.
      */
@@ -49,6 +51,7 @@ class Editor {
             if ($xml === false) {
                 throw new UnexpectedValueException('Cannot serialize structure document.');
             }
+            $this->infosetHash = hash('sha256', $xml);
             $rootNode->setAttribute('file-hash', md5($xml));
             $rootNode->setAttribute('save-id', basename((string) $this->getUserDirectory()));
             
@@ -58,6 +61,16 @@ class Editor {
             assert($savegame instanceof SavegameNode);
             $this->savegame = $savegame;
         }
+    }
+    
+    /**
+     * Return the fingerprint of the infoset with XIncludes resolved.
+     *
+     * @internal
+     */
+    public function getInfosetHash(): string {
+        $this->load();
+        return $this->infosetHash;
     }
     
     /**

@@ -19,6 +19,7 @@ use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Savegame\Build\BuildableInterface;
 use Slothsoft\Savegame\Build\BuilderInterface;
+use Slothsoft\Savegame\Build\DatasetCache;
 use Slothsoft\Savegame\Editor;
 use Slothsoft\Savegame\Node\ArchiveParser\ArchiveBuilderInterface;
 use Slothsoft\Savegame\Node\ArchiveParser\ArchiveExtractorInterface;
@@ -45,6 +46,8 @@ final class ArchiveNode extends AbstractNode implements BuildableInterface, File
     private LeanElement $strucElement;
     
     private SplFileInfo $extractDirectory;
+    
+    private bool $hasDatasetExtraction = false;
     
     /** @var Map<string, SplFileInfo>|null */
     private ?Map $extractedFiles = null;
@@ -126,11 +129,33 @@ final class ArchiveNode extends AbstractNode implements BuildableInterface, File
         }
     }
     
+    /**
+     * Load an immutable dataset archive with a versioned, atomically published extraction.
+     *
+     * @internal
+     */
+    public function loadDataset(string $directory, string $sourceHash, ArchiveExtractorInterface $extractor, bool $loadFiles): void {
+        DatasetCache::publishDirectory($directory, function (string $temporary) use ($sourceHash, $extractor): void {
+            if (hash_file('sha256', (string) $this->file) !== $sourceHash) {
+                throw new RuntimeException("Dataset archive '$this->path' changed before extraction.");
+            }
+            if (! $extractor->extractArchive($this->file, FileInfoFactory::createDirectoryFromPath($temporary))) {
+                throw new RuntimeException("Cannot extract dataset archive '$this->path'.");
+            }
+            if (hash_file('sha256', (string) $this->file) !== $sourceHash) {
+                throw new RuntimeException("Dataset archive '$this->path' changed during extraction.");
+            }
+        });
+        $this->extractDirectory = FileInfoFactory::createFromPath($directory);
+        $this->hasDatasetExtraction = true;
+        $this->load($loadFiles);
+    }
+    
     /** @return Generator<string, SplFileInfo> */
     private function indexArchiveFiles(): Generator {
         $directory = (string) $this->extractDirectory;
         $files = is_dir($directory) ? FileSystem::scanDir($directory, FileSystem::SCANDIR_FILEINFO) : [];
-        if ($files === []) {
+        if ($files === [] && ! $this->hasDatasetExtraction) {
             $this->extractArchive();
             $files = FileSystem::scanDir($directory, FileSystem::SCANDIR_FILEINFO);
         }
@@ -151,6 +176,15 @@ final class ArchiveNode extends AbstractNode implements BuildableInterface, File
      */
     public function getArchivePath(): string {
         return $this->path;
+    }
+    
+    /**
+     * Return the configured archive extractor type.
+     *
+     * @internal
+     */
+    public function getArchiveType(): string {
+        return $this->type;
     }
     
     /**
@@ -303,6 +337,7 @@ final class ArchiveNode extends AbstractNode implements BuildableInterface, File
         $dir[] = 'archive';
         
         $this->extractDirectory = FileInfoFactory::createFromPath(implode(DIRECTORY_SEPARATOR, $dir));
+        $this->hasDatasetExtraction = false;
         $this->extractedFiles = null;
     }
 }

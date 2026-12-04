@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-04
+
+### Added
+
+- Export immutable data through `ReadOnlyDataset` with content-addressed XML fragments. Warm exports skip extraction and value parsing and render current request metadata.
+
+### Fixed
+
+- Include attribute exclusions in XML cache identity and publish completed dataset snapshots atomically.
+
 ## [1.6.1] - 2026-11-22
 
 ### Changed
@@ -434,7 +444,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Binary conversion helpers and event-script parsing.
 - Composer packaging for PHP 7.2 and later PHP 7.x releases.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-savegame/compare/1.6.1...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-savegame/compare/1.7.0...HEAD
+[1.7.0]: https://github.com/Faulo/slothsoft-savegame/compare/1.6.1...1.7.0
 [1.6.1]: https://github.com/Faulo/slothsoft-savegame/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/Faulo/slothsoft-savegame/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/Faulo/slothsoft-savegame/compare/1.4.0...1.5.0

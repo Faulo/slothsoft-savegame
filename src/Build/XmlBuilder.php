@@ -101,6 +101,8 @@ final class XmlBuilder implements BuilderInterface {
             throw new RuntimeException('cacheDirectory must be set');
         }
         $node = $this->root;
+        $excludedAttributes = array_keys($this->attributeBlacklist);
+        sort($excludedAttributes, SORT_STRING);
         if ($hash = $node->getBuildHash()) {
             $cacheFile = [];
             $cacheFile[] = $this->cacheDirectory;
@@ -108,6 +110,9 @@ final class XmlBuilder implements BuilderInterface {
                 if ($ancestorHash = $ancestor->getBuildHash()) {
                     $cacheFile[] = $ancestorHash;
                 }
+            }
+            if ($excludedAttributes !== []) {
+                $hash .= '-' . hash('sha256', serialize($excludedAttributes));
             }
             $cacheFile[] = "$hash.xml";
             $cacheFile = implode(DIRECTORY_SEPARATOR, $cacheFile);
@@ -126,9 +131,13 @@ final class XmlBuilder implements BuilderInterface {
         }
     }
     
-    private function chunkBuildableXml(BuildableInterface $node, bool $isRoot = false): Generator {
-        $tag = $node->getBuildTag();
-        
+    /**
+     * Yield the start of an XML element, leaving the closing bracket to the caller.
+     *
+     * @return Generator<int, string>
+     * @internal
+     */
+    public function openElement(BuildableInterface $node, string $tag, bool $isRoot): Generator {
         if ($isRoot) {
             $ns = DOMHelper::NS_SAVEGAME_EDITOR;
             yield "<$tag xmlns=\"$ns\"";
@@ -141,6 +150,17 @@ final class XmlBuilder implements BuilderInterface {
                 yield " $key=\"$val\"";
             }
         }
+    }
+    
+    /**
+     * Serialize a subtree directly.
+     *
+     * @return Generator<int, string>
+     * @internal
+     */
+    public function chunkBuildableXml(BuildableInterface $node, bool $isRoot = false): Generator {
+        $tag = $node->getBuildTag();
+        yield from $this->openElement($node, $tag, $isRoot);
         if ($children = $node->getBuildChildren()) {
             yield ">";
             foreach ($children as $child) {
