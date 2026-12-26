@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-26
+
 ### Added
 
 - Support Farah 2.x starting with 2.0.0-RC1 alongside Farah 1.x starting with 1.29.7.
@@ -452,7 +454,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Binary conversion helpers and event-script parsing.
 - Composer packaging for PHP 7.2 and later PHP 7.x releases.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-savegame/compare/1.7.0...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-savegame/compare/1.7.1...HEAD
+[1.7.1]: https://github.com/Faulo/slothsoft-savegame/compare/1.7.0...1.7.1
 [1.7.0]: https://github.com/Faulo/slothsoft-savegame/compare/1.6.1...1.7.0
 [1.6.1]: https://github.com/Faulo/slothsoft-savegame/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/Faulo/slothsoft-savegame/compare/1.5.0...1.6.0
