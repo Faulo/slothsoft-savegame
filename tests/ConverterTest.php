@@ -40,7 +40,7 @@ final class ConverterTest extends TestCase {
     /**
      * @return iterable<string, array{int, string}>
      */
-    public function integerFormats(): iterable {
+    public static function integerFormats(): iterable {
         yield 'one byte' => [0x7f, "\x7f"];
         yield 'two bytes' => [0x1234, "\x12\x34"];
         yield 'three bytes' => [999999, "\x0f\x42\x3f"];
@@ -82,7 +82,7 @@ final class ConverterTest extends TestCase {
     }
     
     /** @return iterable<string, array{string}> */
-    public function invalidHexadecimal(): iterable {
+    public static function invalidHexadecimal(): iterable {
         yield 'odd length' => ['ABC'];
         yield 'invalid digits' => ['GG'];
     }

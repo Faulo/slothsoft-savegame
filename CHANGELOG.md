@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support Farah 2.x starting with 2.0.0-RC1 alongside Farah 1.x starting with 1.29.7.
+
+### Changed
+
+- Run the development test suite with Farah Testing 2.x starting with 2.0.0-RC1 and PHPUnit 10.5.
+
 ## [1.7.0] - 2026-12-04
 
 ### Added

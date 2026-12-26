@@ -8,6 +8,12 @@ Farah Module: Savegame Editor
 
 A Farah module for editing arbitrary savegame files.
 
+Savegame requires PHP 8.2 or newer and supports Farah 1.x from 1.29.7 and
+Farah 2.x from 2.0.0-RC1.
+To install a Farah release candidate in an application with Composer's default
+stability settings, add `"slothsoft/farah": "^2.0.0-RC1"` to the application's
+root `composer.json`.
+
 ## Read-only XML datasets
 
 Use `ReadOnlyDataset::fromRepository()` for immutable repository exports or

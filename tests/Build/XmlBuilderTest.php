@@ -29,7 +29,7 @@ final class XmlBuilderTest extends TestCase {
     /**
      * @return iterable<string, array{string}>
      */
-    public function rootTags(): iterable {
+    public static function rootTags(): iterable {
         yield 'savegame export' => ['savegame'];
         yield 'archive export' => ['archive'];
         yield 'file export' => ['file'];
@@ -123,7 +123,7 @@ final class XmlBuilderTest extends TestCase {
     /**
      * @return iterable<string, array{string, string}>
      */
-    public function changedHashes(): iterable {
+    public static function changedHashes(): iterable {
         yield 'root changed' => ['file-2', 'archive-1'];
         yield 'ancestor changed' => ['file-1', 'archive-2'];
     }

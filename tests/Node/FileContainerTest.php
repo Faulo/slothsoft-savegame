@@ -43,7 +43,7 @@ final class FileContainerTest extends TestCase {
     /**
      * @return iterable<string, array{string}>
      */
-    public function overflowingExpressionProvider(): iterable {
+    public static function overflowingExpressionProvider(): iterable {
         yield 'positive hex outside the range' => ['0x' . dechex(PHP_INT_MIN)];
         yield 'negative hex outside the range' => ['-0x' . dechex(PHP_INT_MIN | 1)];
         yield 'negated minimum integer' => ['-(PHP_INT_MIN)'];
@@ -81,7 +81,7 @@ final class FileContainerTest extends TestCase {
     /**
      * @return array<string, array{string}>
      */
-    public function ownerArchiveProvider(): array {
+    public static function ownerArchiveProvider(): array {
         return [
             'direct file' => ['<file file-name="001"/>'],
             'for-each-file' => ['<for-each-file list="001"/>']

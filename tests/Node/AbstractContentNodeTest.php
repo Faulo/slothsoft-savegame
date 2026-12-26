@@ -172,7 +172,7 @@ EOT;
     /**
      * @return iterable<string, array{string, string, int}>
      */
-    public function positionAtStringProvider(): iterable {
+    public static function positionAtStringProvider(): iterable {
         yield 'AM2 Server 105' => [
             'DATA-105',
             'AM2 - Copper server',

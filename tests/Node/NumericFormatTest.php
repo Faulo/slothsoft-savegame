@@ -66,7 +66,7 @@ final class NumericFormatTest extends TestCase {
     /**
      * @return iterable<string, array{string}>
      */
-    public function unsignedNodeTypes(): iterable {
+    public static function unsignedNodeTypes(): iterable {
         yield 'integer' => ['integer'];
         yield 'select' => ['select'];
     }
@@ -113,7 +113,7 @@ final class NumericFormatTest extends TestCase {
     /**
      * @return iterable<string, array{string}>
      */
-    public function invalidMasks(): iterable {
+    public static function invalidMasks(): iterable {
         yield 'empty' => ['0'];
         yield 'negative' => ['-1'];
         yield 'too large' => ['0x100'];

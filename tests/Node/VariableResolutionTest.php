@@ -36,7 +36,7 @@ final class VariableResolutionTest extends TestCase {
     /**
      * @return iterable<string, array{string, list<string>}>
      */
-    public function resolutionModes(): iterable {
+    public static function resolutionModes(): iterable {
         yield 'default remains global' => ['', ['A', 'A']];
         yield 'explicit global' => ['variable-resolution="global"', ['A', 'A']];
         yield 'scoped follows each pointer' => ['variable-resolution="scoped"', ['A', 'B']];
