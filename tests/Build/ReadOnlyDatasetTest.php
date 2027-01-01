@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Build;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Core\Calendar\DateTimeFormatter;
@@ -15,7 +16,7 @@ use Slothsoft\Savegame\Node\ArchiveParser\ArchiveExtractorInterface;
 use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveExtractor;
 use SplFileInfo;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class ReadOnlyDatasetTest extends TestCase {
     private string $directory;
     
@@ -149,7 +150,9 @@ PHP;
                 $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
                 self::assertIsResource($process);
                 $workers[$name] = [$process, $pipes];
-                $this->waitForFile($this->directory . ($name === 'first' ? '/writing' : '/started-second'));
+                $this->waitForFile($this->directory . ($name === 'first'
+                        ? '/writing'
+                        : '/started-second'));
             }
             self::assertDirectoryDoesNotExist($this->directory . '/snapshot');
             touch($this->directory . '/release');

@@ -5,6 +5,8 @@ namespace Slothsoft\Savegame\Node;
 
 use DOMDocument;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -15,12 +17,12 @@ use Slothsoft\Savegame\EditorConfig;
 use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveBuilder;
 use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveExtractor;
 
-/** @runTestsInSeparateProcesses */
+#[RunTestsInSeparateProcesses]
 final class VariableResolutionTest extends TestCase {
     /**
-     * @dataProvider resolutionModes
      * @param list<string> $expected
      */
+    #[DataProvider('resolutionModes')]
     public function testRepeatedPointersUseTheSelectedResolution(string $attribute, array $expected): void {
         $file = $this->loadFile("\x04\x06\0\0A\0B\0", '
             <repeat-group group-count="2" group-size="1">
@@ -157,7 +159,8 @@ final class VariableResolutionTest extends TestCase {
         $document = $this->document('unused', '<integer variable-resolution="unknown" />');
         $previous = libxml_use_internal_errors(true);
         try {
-            self::assertFalse($document->schemaValidateSource($this->schema()->saveXML() ?: throw new \RuntimeException('Cannot serialize schema.')));
+            self::assertFalse($document->schemaValidateSource($this->schema()->saveXML()
+                ?: throw new \RuntimeException('Cannot serialize schema.')));
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
@@ -193,7 +196,8 @@ final class VariableResolutionTest extends TestCase {
         $source = FileInfoFactory::createFromString($content);
         $document = $this->document($source->getFilename(), $fields);
         if ($validate) {
-            self::assertTrue($document->schemaValidateSource($this->schema()->saveXML() ?: throw new \RuntimeException('Cannot serialize schema.')));
+            self::assertTrue($document->schemaValidateSource($this->schema()->saveXML()
+                ?: throw new \RuntimeException('Cannot serialize schema.')));
         }
         $config = new EditorConfig(
             FileInfoFactory::createFromPath($source->getPath()),

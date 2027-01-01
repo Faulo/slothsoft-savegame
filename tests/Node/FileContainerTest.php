@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Savegame\Node;
 
 use OverflowException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -26,33 +28,31 @@ final class FileContainerTest extends TestCase {
     
     public function testEvaluateHexadecimalIntegerLimits(): void {
         $file = new FileContainer();
+        self::assertSame(0, $file->evaluate('0x0000'));
         self::assertSame(PHP_INT_MAX, $file->evaluate('0x' . dechex(PHP_INT_MAX)));
         self::assertSame(PHP_INT_MIN, $file->evaluate('-0x00' . strtoupper(dechex(PHP_INT_MIN))));
     }
-
-    /**
-     * @dataProvider overflowingExpressionProvider
-     * @runInSeparateProcess
-     */
+    
+    #[DataProvider('overflowingExpressionProvider')]
+    #[RunInSeparateProcess]
     public function testEvaluateRejectsOverflow(string $expression): void {
         $file = new FileContainer();
         $this->expectException(OverflowException::class);
         $file->evaluate($expression);
     }
-
+    
     /**
      * @return iterable<string, array{string}>
      */
     public static function overflowingExpressionProvider(): iterable {
         yield 'positive hex outside the range' => ['0x' . dechex(PHP_INT_MIN)];
         yield 'negative hex outside the range' => ['-0x' . dechex(PHP_INT_MIN | 1)];
+        yield 'more digits than an integer' => ['0x1' . dechex(PHP_INT_MIN)];
         yield 'negated minimum integer' => ['-(PHP_INT_MIN)'];
     }
-
-    /**
-     * @dataProvider ownerArchiveProvider
-     * @runInSeparateProcess
-     */
+    
+    #[DataProvider('ownerArchiveProvider')]
+    #[RunInSeparateProcess]
     public function testGetOwnerArchive(string $fileStructure): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $document = (new DOMHelper())->parseDocument(

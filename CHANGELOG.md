@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-01
+
+### Changed
+
+- Require Farah 2.1 or later in the 2.x series and DS 2. The native DS extension remains optional.
+- Replace `Ds\Vector` with `Ds\Seq` in the return types of `FileContainer::getValueList()` and `SavegameNode::getGlobalElementsById()`. The latter still returns `null` for unknown IDs.
+
+### Fixed
+
+- Check hexadecimal expressions for integer overflow before conversion to avoid precision loss notices on PHP 8.6.
+- Throw PHP's built-in `InvalidArgumentException` for unknown archives, values and images without requiring the HTTP extension.
+
 ## [1.7.1] - 2026-12-26
 
 ### Added
@@ -454,7 +466,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Binary conversion helpers and event-script parsing.
 - Composer packaging for PHP 7.2 and later PHP 7.x releases.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-savegame/compare/1.7.1...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-savegame/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/Faulo/slothsoft-savegame/compare/1.7.1...2.0.0
 [1.7.1]: https://github.com/Faulo/slothsoft-savegame/compare/1.7.0...1.7.1
 [1.7.0]: https://github.com/Faulo/slothsoft-savegame/compare/1.6.1...1.7.0
 [1.6.1]: https://github.com/Faulo/slothsoft-savegame/compare/1.6.0...1.6.1

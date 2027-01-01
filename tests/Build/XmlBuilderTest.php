@@ -3,15 +3,15 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Build;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Core\DOMHelper;
 
 final class XmlBuilderTest extends TestCase {
     
-    /**
-     * @dataProvider rootTags
-     */
+    #[DataProvider('rootTags')]
     public function testSerializeTreeWithNamespaceOnRootOnly(string $rootTag): void {
         $integer = new TestBuildableNode('integer', ['name' => 'counter', 'value' => 0, 'empty' => '']);
         $string = new TestBuildableNode('string', ['value' => 'text']);
@@ -79,9 +79,7 @@ final class XmlBuilderTest extends TestCase {
         );
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testCacheIsWrittenAndReusedAcrossBuilders(): void {
         $cacheDirectory = temp_dir(__METHOD__);
         $ancestor = new TestBuildableNode('archive', [], null, 'archive-hash');
@@ -102,10 +100,8 @@ final class XmlBuilderTest extends TestCase {
         $this->assertSame(0, $cachedRoot->childrenReads);
     }
     
-    /**
-     * @dataProvider changedHashes
-     * @runInSeparateProcess
-     */
+    #[DataProvider('changedHashes')]
+    #[RunInSeparateProcess]
     public function testChangedHashesSelectFreshCache(string $rootHash, string $ancestorHash): void {
         $cacheDirectory = temp_dir(__METHOD__);
         $ancestor = new TestBuildableNode('archive', [], null, 'archive-1');

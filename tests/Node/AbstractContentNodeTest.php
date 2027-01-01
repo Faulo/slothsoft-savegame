@@ -3,6 +3,9 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Node;
 
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\FileSystem;
@@ -24,9 +27,7 @@ final class AbstractContentNodeTest extends TestCase {
         $this->assertTrue(class_exists(AbstractContentNode::class), "Failed to load class 'Slothsoft\Savegame\Node\AbstractContentNode'!");
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testImageFileName(): void {
         $xml = <<<EOT
 <savegame version="0.4" xmlns="http://schema.slothsoft.net/savegame/editor">
@@ -45,11 +46,12 @@ EOT;
         
         $this->assertSame('1', $image->toFileName());
         $this->assertSame($file->getContent(), $image->toString());
+        $this->assertSame([$image], [...$file->getImageNodes()]);
+        $this->expectException(InvalidArgumentException::class);
+        $file->getImageNodeById(1);
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testEvaluateValueReference(): void {
         $xml = <<<EOT
 <savegame version="0.4" xmlns="http://schema.slothsoft.net/savegame/editor">
@@ -97,10 +99,7 @@ EOT;
         return $editor->getSavegameNode();
     }
     
-    /**
-     *
-     * @dataProvider positionAtStringProvider
-     */
+    #[DataProvider('positionAtStringProvider')]
     public function test_position(string $file, string $search, int $position): void {
         $size = strlen($search);
         
@@ -127,10 +126,7 @@ EOT;
         $this->assertThat($value->getValue(), new IsEqual($search));
     }
     
-    /**
-     *
-     * @dataProvider positionAtStringProvider
-     */
+    #[DataProvider('positionAtStringProvider')]
     public function test_positionAtString(string $file, string $search, int $position): void {
         $size = strlen($search);
         
@@ -186,10 +182,7 @@ EOT;
         ];
     }
     
-    /**
-     *
-     * @dataProvider positionAtStringProvider
-     */
+    #[DataProvider('positionAtStringProvider')]
     public function test_positionFromSibling_string(string $file, string $search, int $position): void {
         $size = strlen($search);
         
@@ -215,10 +208,7 @@ EOT;
         $this->assertThat($value->getValue(), new IsEqual($search));
     }
     
-    /**
-     *
-     * @dataProvider positionAtStringProvider
-     */
+    #[DataProvider('positionAtStringProvider')]
     public function test_positionFromSibling_dictionary(string $file, string $search, int $position): void {
         $size = strlen($search);
         
@@ -244,10 +234,7 @@ EOT;
         $this->assertThat($value->getValue(), new IsEqual($search));
     }
     
-    /**
-     *
-     * @dataProvider positionAtStringProvider
-     */
+    #[DataProvider('positionAtStringProvider')]
     public function test_positionFromSibling_null(string $file, string $search, int $position): void {
         $size = strlen($search);
         

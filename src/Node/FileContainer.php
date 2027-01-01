@@ -3,8 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Node;
 
-use Ds\Vector;
-use http\Exception\InvalidArgumentException;
+use Ds\Seq;
+use InvalidArgumentException;
 use LogicException;
 use OverflowException;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -25,11 +25,11 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
     
     private ?string $content = null;
     
-    /** @var Vector<AbstractValueContent> */
-    private Vector $valueList;
+    /** @var Seq<AbstractValueContent> */
+    private Seq $valueList;
     
-    /** @var Vector<ImageValue>|null */
-    private ?Vector $imageList = null;
+    /** @var list<ImageValue> */
+    private array $imageList = [];
     
     /** @var array<string, int> */
     private array $evaluateCache;
@@ -66,8 +66,8 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
         $this->fileName = (string) $strucElement->getAttribute('file-name');
         $this->filePath = (string) $archive->getFileByName($this->fileName);
         
-        $this->valueList = new Vector();
-        $this->imageList = null;
+        $this->valueList = new Seq();
+        $this->imageList = [];
         $this->evaluateCache = [];
     }
     
@@ -109,7 +109,7 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
                 break;
             default:
                 if (! is_int($length)) {
-                    throw new \InvalidArgumentException('Content length must be an integer or auto.');
+                    throw new InvalidArgumentException('Content length must be an integer or auto.');
                 }
                 $ret = substr($this->getContent(), $offset, $length);
                 $ret = str_pad($ret, $length, "\0");
@@ -192,9 +192,9 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
     /**
      * Return the registered values in the order they were added.
      *
-     * @return Vector<AbstractValueContent>
+     * @return Seq<AbstractValueContent>
      */
-    public function getValueList(): Vector {
+    public function getValueList(): Seq {
         return $this->valueList;
     }
     
@@ -203,7 +203,9 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
      */
     public function findStringAtOrAfter(string $search, int $offset = 0): ?int {
         $index = strpos($this->getContent(), $search, $offset);
-        return $index === false ? null : $index;
+        return $index === false
+            ? null
+            : $index;
     }
     
     /**
@@ -227,7 +229,7 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
             $file = $file->getParentNode();
         }
         if ($file !== $this) {
-            throw new \InvalidArgumentException('The expression context must belong to this file.');
+            throw new InvalidArgumentException('The expression context must belong to this file.');
         }
         return $this->evaluateInContext($expression, $context);
     }
@@ -252,7 +254,7 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
                 break;
             }
         }
-        throw new \InvalidArgumentException("Not a value in scope: $name");
+        throw new InvalidArgumentException("Not a value in scope: $name");
     }
     
     private function evaluateInContext(string|int $expression, ?AbstractContentNode $context): int {
@@ -273,16 +275,18 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
         }
         $match = null;
         if (preg_match('/^0x(\w+)$/', $expression, $match)) {
-            $value = hexdec($match[1]);
-            if (is_int($value)) {
-                return $negative ? -$value : $value;
-            }
-            if ($negative && strcasecmp(ltrim($match[1], '0'), dechex(PHP_INT_MIN)) === 0) {
+            // Check the magnitude before hexdec() can lose precision for an unsigned value.
+            $digits = ltrim($match[1], '0');
+            $limit = dechex(PHP_INT_MIN);
+            if ($negative && $digits === $limit) {
                 return PHP_INT_MIN;
             }
-            throw new OverflowException('Hexadecimal expression exceeds the integer range.');
+            if (strlen($digits) > strlen($limit) || (strlen($digits) === strlen($limit) && strcasecmp($digits, $limit) >= 0)) {
+                throw new OverflowException('Hexadecimal expression exceeds the integer range.');
+            }
+            return $this->applyExpressionSign((int) hexdec($digits), $negative);
         }
-
+        
         if ($context === null && isset($this->evaluateCache[$expression])) {
             return $this->applyExpressionSign($this->evaluateCache[$expression], $negative);
         }
@@ -302,12 +306,14 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
         }
         return $this->applyExpressionSign($result, $negative);
     }
-
+    
     private function applyExpressionSign(int $value, bool $negative): int {
         if ($negative && $value === PHP_INT_MIN) {
             throw new OverflowException('Expression result exceeds the integer range.');
         }
-        return $negative ? -$value : $value;
+        return $negative
+            ? -$value
+            : $value;
     }
     
     /**
@@ -334,10 +340,7 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
      * Register an image node and return its zero-based ID within the file.
      */
     public function registerImage(ImageValue $node): int {
-        if ($this->imageList === null) {
-            $this->imageList = new Vector();
-        }
-        $id = $this->imageList->count();
+        $id = count($this->imageList);
         $this->imageList[] = $node;
         return $id;
     }
@@ -348,7 +351,7 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
      * @return iterable<ImageValue>
      */
     public function getImageNodes(): iterable {
-        return $this->imageList ?? [];
+        return $this->imageList;
     }
     
     /**
@@ -388,7 +391,9 @@ final class FileContainer extends AbstractNode implements NodeEvaluatorInterface
      * Return a cache key based on the file name and current content hash.
      */
     public function getBuildHash(): string {
-        $this->fileHash ??= $this->fileName . DIRECTORY_SEPARATOR . ($this->content === null ? md5_file($this->filePath) : md5($this->content));
+        $this->fileHash ??= $this->fileName . DIRECTORY_SEPARATOR . ($this->content === null
+                ? md5_file($this->filePath)
+                : md5($this->content));
         return $this->fileHash;
     }
     

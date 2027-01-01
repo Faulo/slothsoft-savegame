@@ -6,9 +6,7 @@ namespace Slothsoft\Savegame\Node;
 use DomainException;
 use Ds\Set;
 use PHPUnit\Framework\Constraint\IsEqual;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Savegame\Editor;
@@ -26,25 +24,17 @@ class ArchiveNodeTest extends TestCase {
         $this->assertTrue(class_exists(ArchiveNode::class), "Failed to load class 'Slothsoft\Savegame\Node\ArchiveNode'!");
     }
     
-    private FileInfo $archiveFile;
-    
-    private MockObject $extractor;
-    
     private string $extractedFileName = 'test-file';
     
     private string $extractedFileContents = 'test-file-content';
     
-    private MockObject $editor;
-    
-    private MockObject $savegame;
-    
     private ArchiveNode $sut;
     
     private function init(string $contents = ''): void {
-        $this->archiveFile = FileInfoFactory::createFromString($contents);
+        $archiveFile = FileInfoFactory::createFromString($contents);
         
-        $this->extractor = $this->createMock(ArchiveExtractorInterface::class);
-        $this->extractor->method('extractArchive')->willReturnCallback(function (SplFileInfo $archivePath, SplFileInfo $targetDirectory): bool {
+        $extractor = $this->createStub(ArchiveExtractorInterface::class);
+        $extractor->method('extractArchive')->willReturnCallback(function (SplFileInfo $archivePath, SplFileInfo $targetDirectory): bool {
             $target = (string) $targetDirectory;
             if (is_dir($target) or mkdir($target, 0777, true)) {
                 file_put_contents($target . DIRECTORY_SEPARATOR . $this->extractedFileName, $this->extractedFileContents);
@@ -52,17 +42,19 @@ class ArchiveNodeTest extends TestCase {
             return true;
         });
         
-        $this->editor = $this->createMock(Editor::class);
-        $this->editor->method('findGameFile')
+        $editor = $this->createMock(Editor::class);
+        $editor->expects(self::once())
+            ->method('findGameFile')
             ->with('test-path')
-            ->willReturn($this->archiveFile);
+            ->willReturn($archiveFile);
         
-        $this->editor->method('getArchiveExtractor')
+        $editor->expects(self::atMost(1))
+            ->method('getArchiveExtractor')
             ->with('test-type')
-            ->willReturn($this->extractor);
+            ->willReturn($extractor);
         
-        $this->savegame = $this->createMock(SavegameNode::class);
-        $this->savegame->method('getOwnerEditor')->willReturn($this->editor);
+        $savegame = $this->createStub(SavegameNode::class);
+        $savegame->method('getOwnerEditor')->willReturn($editor);
         
         $archive = LeanElement::createOneFromArray(NodeFactory::TAG_ARCHIVE, [
             'path' => 'test-path',
@@ -70,7 +62,7 @@ class ArchiveNodeTest extends TestCase {
         ]);
         
         $this->sut = new ArchiveNode();
-        $this->sut->init($archive, $this->savegame);
+        $this->sut->init($archive, $savegame);
     }
     
     public function testGetFileNames(): void {

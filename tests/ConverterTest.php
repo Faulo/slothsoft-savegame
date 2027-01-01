@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RangeException;
 
@@ -18,9 +19,7 @@ final class ConverterTest extends TestCase {
         $this->assertTrue(class_exists(Converter::class), "Failed to load class 'Slothsoft\Savegame\Converter'!");
     }
     
-    /**
-     * @dataProvider integerFormats
-     */
+    #[DataProvider('integerFormats')]
     public function testIntegerFormats(int $value, string $bigEndian): void {
         $converter = new Converter();
         $size = strlen($bigEndian);
@@ -73,9 +72,7 @@ final class ConverterTest extends TestCase {
         $this->assertSame('', $converter->encodeBinary(''));
     }
     
-    /**
-     * @dataProvider invalidHexadecimal
-     */
+    #[DataProvider('invalidHexadecimal')]
     public function testRejectsInvalidHexadecimal(string $hex): void {
         $this->expectException(RangeException::class);
         (new Converter())->encodeBinary($hex);

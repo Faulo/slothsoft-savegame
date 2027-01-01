@@ -3,7 +3,10 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Node;
 
+use Ds\Seq;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -15,20 +18,20 @@ use Slothsoft\Savegame\EditorConfig;
 use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveBuilder;
 use Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveExtractor;
 
-/**
- * @runTestsInSeparateProcesses
- */
+#[RunTestsInSeparateProcesses]
 final class NumericFormatTest extends TestCase {
     
-    private function loadFile(string $content, string $fields): FileContainer {
+    private function loadFile(string $content, string $fields, string $globals = ''): FileContainer {
         $source = FileInfoFactory::createFromString($content);
         $document = (new DOMHelper())->parseDocument(
             '<savegame xmlns="http://schema.slothsoft.net/savegame/editor" version="0.4">'
+            . $globals
             . '<archive path="' . $source->getFilename() . '" type="Raw">'
             . '<file file-name="1">' . $fields . '</file></archive></savegame>'
         );
         $schema = Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://slothsoft@savegame/schema/editor/0.4'))->toDocument();
-        $this->assertTrue($document->schemaValidateSource($schema->saveXML() ?: throw new \RuntimeException('Cannot serialize schema.')));
+        $this->assertTrue($document->schemaValidateSource($schema->saveXML()
+            ?: throw new \RuntimeException('Cannot serialize schema.')));
         $config = new EditorConfig(
             FileInfoFactory::createFromPath($source->getPath()),
             FileInfoFactory::createFromPath(temp_dir(__CLASS__, 'user-')),
@@ -41,9 +44,38 @@ final class NumericFormatTest extends TestCase {
         return $archive->getFileNodeByName('1');
     }
     
-    /**
-     * @dataProvider unsignedNodeTypes
-     */
+    public function testGlobalFieldsRetainDeclarationOrder(): void {
+        $file = $this->loadFile("\x12\x34", '<use-global ref="stats"/>',
+            '<global global-id="stats"><integer name="second" position="1"/><integer name="first" position="0"/></global>');
+        $savegame = $file->getOwnerSavegame();
+        self::assertNull($savegame->getGlobalElementsById('missing'));
+        $fields = $savegame->getGlobalElementsById('stats');
+        self::assertInstanceOf(Seq::class, $fields);
+        self::assertCount(2, $fields);
+        self::assertSame('second', $fields[0]->getAttribute('name'));
+        self::assertSame('first', $fields[1]->getAttribute('name'));
+        
+        $values = $file->getValueList();
+        self::assertCount(2, $values);
+        self::assertSame(0x34, $values[0]->getValue());
+        self::assertSame(0x12, $values[1]->getValue());
+        $values[0]->setValue(0x56, true);
+        self::assertSame("\x12\x56", $file->getContent());
+    }
+    
+    public function testUnknownArchive(): void {
+        $file = $this->loadFile("\x12", '<integer name="value"/>');
+        $this->expectException(InvalidArgumentException::class);
+        $file->getOwnerSavegame()->getArchiveByPath('missing');
+    }
+    
+    public function testUnknownValue(): void {
+        $file = $this->loadFile("\x12", '<integer name="value"/>');
+        $this->expectException(InvalidArgumentException::class);
+        $file->getValueByName('missing');
+    }
+    
+    #[DataProvider('unsignedNodeTypes')]
     public function testMaskedWritePreservesOtherFields(string $tag): void {
         $file = $this->loadFile("\x91\x55\xaa", '<' . $tag . ' name="equipment" position="0" bit-mask="0x7f"/>'
             . '<bit name="equipped" position="0" bit="7"/>');
@@ -86,7 +118,7 @@ final class NumericFormatTest extends TestCase {
         $this->assertSame("\x12\x34\x56\x78\x9a\xbc\xfe\xff\x55", $file->getContent());
         $file->getValueByName('little')->setValue(999999, true);
         $this->assertSame("\x12\x34\x3f\x42\x0f\xbc\xfe\xff\x55", $file->getContent());
-        $builder = $this->createMock(BuilderInterface::class);
+        $builder = $this->createStub(BuilderInterface::class);
         $attributes = $file->getValueByName('legacy')->getBuildAttributes($builder);
         $this->assertArrayNotHasKey('byte-order', $attributes);
         $this->assertArrayNotHasKey('bit-mask', $attributes);
@@ -102,9 +134,7 @@ final class NumericFormatTest extends TestCase {
         $this->assertSame("\x67\xa5", $file->getContent());
     }
     
-    /**
-     * @dataProvider invalidMasks
-     */
+    #[DataProvider('invalidMasks')]
     public function testRejectsInvalidMask(string $mask): void {
         $this->expectException(InvalidArgumentException::class);
         $this->loadFile("\x91", '<integer name="value" bit-mask="' . $mask . '"/>');

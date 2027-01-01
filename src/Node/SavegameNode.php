@@ -3,8 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Node;
 
-use Ds\Vector;
-use http\Exception\InvalidArgumentException;
+use Ds\Seq;
+use InvalidArgumentException;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Savegame\Build\BuildableInterface;
 use Slothsoft\Savegame\Build\BuilderInterface;
@@ -61,7 +61,7 @@ class SavegameNode extends AbstractNode implements BuildableInterface {
     
     private ?string $valueHash = null;
     
-    /** @var array<string, Vector<LeanElement>> */
+    /** @var array<string, Seq<LeanElement>> */
     private array $globalElements;
     
     private int $valueIdCounter = 0;
@@ -116,7 +116,7 @@ class SavegameNode extends AbstractNode implements BuildableInterface {
         }
         
         foreach ($globalList as $element) {
-            $this->globalElements[$element->getAttribute('global-id')] = new Vector($element->getChildren());
+            $this->globalElements[$element->getAttribute('global-id')] = new Seq($element->getChildren());
         }
         
         foreach ($archiveList as $element) {
@@ -168,9 +168,9 @@ class SavegameNode extends AbstractNode implements BuildableInterface {
     /**
      * Return the reusable structure elements registered under the given global ID, or null if absent.
      *
-     * @return Vector<LeanElement>|null
+     * @return Seq<LeanElement>|null
      */
-    public function getGlobalElementsById(string $id): ?Vector {
+    public function getGlobalElementsById(string $id): ?Seq {
         return $this->globalElements[$id] ?? null;
     }
     

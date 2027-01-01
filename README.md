@@ -8,11 +8,16 @@ Farah Module: Savegame Editor
 
 A Farah module for editing arbitrary savegame files.
 
-Savegame requires PHP 8.2 or newer and supports Farah 1.x from 1.29.7 and
-Farah 2.x from 2.0.0-RC1.
-To install a Farah release candidate in an application with Composer's default
-stability settings, add `"slothsoft/farah": "^2.0.0-RC1"` to the application's
-root `composer.json`.
+Savegame 2 requires PHP 8.2 or newer and Farah 2.x from 2.1.0.
+Composer installs the DS 2 polyfill. If you use the native `ext-ds`
+extension, upgrade it to 2.0 or newer.
+
+## Upgrading from Savegame 1.x
+
+`FileContainer::getValueList()` now returns `Ds\Seq` and
+`SavegameNode::getGlobalElementsById()` returns `?Ds\Seq`. Update any
+`Ds\Vector` type declarations for these results. Iteration and indexed
+access preserve declaration order. Unknown global IDs still return `null`.
 
 ## Read-only XML datasets
 

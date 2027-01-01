@@ -3,7 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Node;
 
-use Ds\Vector;
+use Ds\Seq;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Savegame\Build\BuildableInterface;
 use Slothsoft\Savegame\Converter;
@@ -14,8 +14,8 @@ abstract class AbstractNode {
     
     private ?AbstractNode $parentNode = null;
     
-    /** @var Vector<BuildableInterface>|null */
-    private ?Vector $childNodeList = null;
+    /** @var Seq<BuildableInterface>|null */
+    private ?Seq $childNodeList = null;
     
     /**
      * Attach the node to its parent when applicable and load its structure, content, and children.
@@ -67,7 +67,7 @@ abstract class AbstractNode {
     public function appendBuildChild(BuildableInterface $childNode): void {
         if ($this instanceof BuildableInterface) {
             if ($this->childNodeList === null) {
-                $this->childNodeList = new Vector();
+                $this->childNodeList = new Seq();
             }
             $this->childNodeList[] = $childNode;
         } else {
