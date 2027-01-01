@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfoFactory;
+use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Savegame\Build\BuilderInterface;
@@ -52,14 +53,22 @@ final class NumericFormatTest extends TestCase {
         $fields = $savegame->getGlobalElementsById('stats');
         self::assertInstanceOf(Seq::class, $fields);
         self::assertCount(2, $fields);
-        self::assertSame('second', $fields[0]->getAttribute('name'));
-        self::assertSame('first', $fields[1]->getAttribute('name'));
+        $secondField = $fields[0];
+        $firstField = $fields[1];
+        self::assertInstanceOf(LeanElement::class, $secondField);
+        self::assertInstanceOf(LeanElement::class, $firstField);
+        self::assertSame('second', $secondField->getAttribute('name'));
+        self::assertSame('first', $firstField->getAttribute('name'));
         
         $values = $file->getValueList();
         self::assertCount(2, $values);
-        self::assertSame(0x34, $values[0]->getValue());
-        self::assertSame(0x12, $values[1]->getValue());
-        $values[0]->setValue(0x56, true);
+        $second = $values[0];
+        $first = $values[1];
+        self::assertInstanceOf(AbstractValueContent::class, $second);
+        self::assertInstanceOf(AbstractValueContent::class, $first);
+        self::assertSame(0x34, $second->getValue());
+        self::assertSame(0x12, $first->getValue());
+        $second->setValue(0x56, true);
         self::assertSame("\x12\x56", $file->getContent());
     }
     
