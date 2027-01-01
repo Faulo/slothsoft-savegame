@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Node\ArchiveParser;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -10,11 +11,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @see CopyArchiveExtractor
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class CopyArchiveExtractorTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(CopyArchiveExtractor::class), "Failed to load class 'Slothsoft\Savegame\Node\ArchiveParser\CopyArchiveExtractor'!");
+        $this->assertTrue(class_exists(CopyArchiveExtractor::class), 'Failed to load class ' . CopyArchiveExtractor::class . '.');
     }
 }

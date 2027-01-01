@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Savegame\Node;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -10,11 +11,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @see SignedIntegerValue
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class SignedIntegerValueTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(SignedIntegerValue::class), "Failed to load class 'Slothsoft\Savegame\Node\SignedIntegerValue'!");
+        $this->assertTrue(class_exists(SignedIntegerValue::class), 'Failed to load class ' . SignedIntegerValue::class . '.');
     }
 }
